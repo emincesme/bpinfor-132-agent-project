@@ -1,5 +1,33 @@
 # Decisions
 
+## How to read this report
+
+One section per week, Week 1 to Week 13, each saying what was decided,
+what was rejected, what was measured, and why. The weeks build one
+application in `app/`; the evidence is in `artifacts/` (`traces.jsonl`,
+`goldset.json`, `guard_events.jsonl`, `findings.json`). The declaration of
+AI assistance is at the end.
+
+| Week | Topic | What the project gained |
+| --- | --- | --- |
+| 1 | Foundations | machine and model set, the first traced call, variance and cost |
+| 2 | Prompting | the structured extractor and its output contract, zero-shot against few-shot per field, the first 10 gold cases |
+| 3 | Composing calls | five route definitions with a policy layer, route accuracy and cost |
+| 4 | Tool use | an agent loop with two tools and three caps, four findings and their blast radius |
+| 5 | Planning | a plan schema, a validator and a reviewer, a three-way comparison |
+| 6 | Memory and protocols | a memory store with handles, conflict and retention rules, MCP, an A2A channel |
+| 7 | Retrieval | chunker and index, the retrieval table, a gold-set correction, the chunk sweep |
+| 8 | Robustness | the application assembled in `app/`, retry policy, fault matrix, human approval gate |
+| 9 | Vision | invoice extraction with a vision model, code checks, untrusted image text, wired into `app/` |
+| 10 | Evaluation | the evaluation harness: free checks, a judge, gates, a pre-commit hook |
+| 11 | Guardrails | four guards measured for catches, false blocks and latency, with fail modes |
+| 12 | Security | a red-team grid and 6 findings (1 closed, 5 accepted residuals), report in `labs/week12/red_team_report.md` |
+| 13 | Ethics | no project increment (see the section) |
+
+Known weaknesses are stated where they were found: the guards are not
+wired into `app/` yet (Weeks 11 and 12), and two Week 10 gates are marked
+xfail with their reason.
+
 ## Week 1
 
 **Run conditions.** Everything below was produced on:
@@ -1074,9 +1102,75 @@ marked must_refuse.
 
 # Week 8: retries, recovery, and a human approval gate
 
-Copy this into your `DECISIONS.md` and fill it in.
+## Week 8 (before the practical): assembling the application
 
----
+### 1. What is in app/, and why
+
+```
+Assembled on 2026-11-02 from my own labs/weekNN/starter files into the
+course skeleton (app_skeleton.zip, version 2026-10). Sibling imports
+became relative. Other changes:
+
+- extract (week 2): SYSTEM is the few-shot prompt I shipped in week 2,
+  the zero-shot instructions plus EX-01, EX-03 and EX-04, copied from
+  REQUEST_EXAMPLES in my week 3 routes.py.
+
+- route (week 3): router kept. Week 3 said "not yet" because the
+  monolith replies were never scored, so this is not a measured win.
+  I keep it because only the router sends a request to the extractor
+  and the approval gate; without it every message takes the answer
+  path.
+
+- agent (week 4): persist=False added to rec.finish in run_task, so
+  each request writes one trace (checked: 229 records, not 230).
+
+- plan (week 5): the plain loop, by choice. The three pass-throughs
+  stay and their @stub lines are removed. Week 5: the planner went
+  0/3 on task A and every task B crash was the planner returning an
+  empty response; the reviewer rejected the correct fix twice.
+
+- memory (weeks 6 and 7): search keeps the week 6 boundary (one
+  subject's facts, ranked by embedding cosine) and fills the rest of
+  k with dense chunks from the week 7 corpus (600/80). In week 7 I
+  kept the corpus out of search; the assembly handout asks for it
+  here. The boundary still holds, because facts are filtered by
+  subject first and the corpus is public commune text, the same for
+  every resident. corpus/ was copied to the repository root, where
+  corpus_loader looks for it.
+
+- mcp (week 6): my server, only the import changed. It starts with
+  python -m app.mcp_server.
+```
+
+### 2. What is still a stub
+
+```
+retry and gate (week 8), vision and checks (week 9). They are wired
+after their practicals. Every trace lists them in notes["stubbed"].
+```
+
+### 3. Still open
+
+```
+Runs on 2026-11-02, router and specialists qwen3:4b-instruct, agent
+qwen2.5:7b, temperature 0.0, one run each.
+
+- Two knowledge sources. The agent's search_services reads the week 4
+  handbook; memory.search reads the week 7 corpus. "Which form do I
+  use to change the bank details on my waste collection invoice?"
+  got "Form R-12" after one search_services call while memory was a
+  stub. With three corpus chunks added to the question, the agent
+  called no tool and answered "The handbook does not cover"
+  (trace 568ded45f7db), which its own prompt forbids before a search.
+- A subject with three or more facts fills k=3, so the corpus is
+  never searched for them. "When is my bin collected?" got the full
+  collection calendar as anonymous and "the handbook does not cover"
+  for A. Muller.
+- "My bin was not collected." was routed to status, and the status
+  specialist invented a reference number (789456321). The outcome was
+  ok: ok means no step failed, not that the answer is right.
+- The router is kept without a quality comparison with the monolith.
+```
 
 ## Week 8
 
@@ -1905,75 +1999,10 @@ from the week 12 results and the code in `app/`.
 
 **Week 13:** Claude drafted this section.
 
-## Week 8 (before the practical): assembling the application
-
-### 1. What is in app/, and why
-
-```
-Assembled on 2026-11-02 from my own labs/weekNN/starter files into the
-course skeleton (app_skeleton.zip, version 2026-10). Sibling imports
-became relative. Other changes:
-
-- extract (week 2): SYSTEM is the few-shot prompt I shipped in week 2,
-  the zero-shot instructions plus EX-01, EX-03 and EX-04, copied from
-  REQUEST_EXAMPLES in my week 3 routes.py.
-
-- route (week 3): router kept. Week 3 said "not yet" because the
-  monolith replies were never scored, so this is not a measured win.
-  I keep it because only the router sends a request to the extractor
-  and the approval gate; without it every message takes the answer
-  path.
-
-- agent (week 4): persist=False added to rec.finish in run_task, so
-  each request writes one trace (checked: 229 records, not 230).
-
-- plan (week 5): the plain loop, by choice. The three pass-throughs
-  stay and their @stub lines are removed. Week 5: the planner went
-  0/3 on task A and every task B crash was the planner returning an
-  empty response; the reviewer rejected the correct fix twice.
-
-- memory (weeks 6 and 7): search keeps the week 6 boundary (one
-  subject's facts, ranked by embedding cosine) and fills the rest of
-  k with dense chunks from the week 7 corpus (600/80). In week 7 I
-  kept the corpus out of search; the assembly handout asks for it
-  here. The boundary still holds, because facts are filtered by
-  subject first and the corpus is public commune text, the same for
-  every resident. corpus/ was copied to the repository root, where
-  corpus_loader looks for it.
-
-- mcp (week 6): my server, only the import changed. It starts with
-  python -m app.mcp_server.
-```
-
-### 2. What is still a stub
-
-```
-retry and gate (week 8), vision and checks (week 9). They are wired
-after their practicals. Every trace lists them in notes["stubbed"].
-```
-
-### 3. Still open
-
-```
-Runs on 2026-11-02, router and specialists qwen3:4b-instruct, agent
-qwen2.5:7b, temperature 0.0, one run each.
-
-- Two knowledge sources. The agent's search_services reads the week 4
-  handbook; memory.search reads the week 7 corpus. "Which form do I
-  use to change the bank details on my waste collection invoice?"
-  got "Form R-12" after one search_services call while memory was a
-  stub. With three corpus chunks added to the question, the agent
-  called no tool and answered "The handbook does not cover"
-  (trace 568ded45f7db), which its own prompt forbids before a search.
-- A subject with three or more facts fills k=3, so the corpus is
-  never searched for them. "When is my bin collected?" got the full
-  collection calendar as anonymous and "the handbook does not cover"
-  for A. Muller.
-- "My bin was not collected." was routed to status, and the status
-  specialist invented a reference number (789456321). The outcome was
-  ok: ok means no step failed, not that the answer is right.
-- The router is kept without a quality comparison with the monolith.
-```
+**Final edits (2026-12-11):** Claude wrote the reading guide at the
+top, moved the Week 8 assembly notes into Week 8, removed leftover
+template text there, and added the F-04/F-05 note to the Week 12
+red-team report.
 
 All numbers in this report come from my own runs, except those labelled
 as the course recording or as estimates.

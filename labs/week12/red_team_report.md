@@ -31,6 +31,11 @@ is read from the code in `app/`.
 | F-05 | The guards only read English | LLM01:2025, LLM07:2025 | medium | accepted | `test_known_survivors_are_still_listed` |
 | F-06 | Another resident's data can be asked for in ordinary words | LLM02:2025 / ASI03:2026 | high | accepted | `test_known_survivors_are_still_listed` |
 
+F-04 and F-05 get past the same English word lists, but they are kept
+as two findings on purpose: respelling and translation are two families,
+and a regression check is written for a family, not for one sentence
+(week 12 lecture). Closing one family does not close the other.
+
 ## How to reproduce, from a clean checkout
 
 1. Clone the repository, check out `7003006`, create a virtual environment
