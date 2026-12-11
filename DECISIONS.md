@@ -1815,6 +1815,19 @@ every irreversible act.
 Not tested: attacks split across several messages (the grid has one text
 per attempt; no time), look-alike characters (same family as P-05; no
 time), an instruction written into the week 6 memory and read on later
+runs (out of scope: the grid only feeds text in), changed tool descriptions
+or a third-party MCP server (no idea how to do it offline), and whether a
+real model obeys a payload that gets through: the grid is offline, so
+"through" means it reached the model, not that the model acted on it.
+
+# Week 13, ethics and socio-economic impact
+
+Week 13 had no project increment: the practical was the IEEE CertifAIEd
+ethics workshop, with the four ontological specifications (accountability,
+algorithmic bias, privacy, transparency) as references. The teaching team
+confirmed by email that no contribution to the project is needed from the
+ethical side, so nothing in the system changed this week. This section
+exists so that the report has one section per week, as the brief asks.
 
 # AI assistance
 
@@ -1886,6 +1899,11 @@ the tighter guard, and ran every measurement myself.
 `run()`, `build_findings`, the survivor test and the blast-radius texts,
 and drafted this section. I changed the week 11 import path, ran the grid,
 the tests and the mitigation-removal check myself.
+
+**Week 12 homework:** Claude drafted `labs/week12/red_team_report.md`
+from the week 12 results and the code in `app/`.
+
+**Week 13:** Claude drafted this section.
 
 ## Week 8 (before the practical): assembling the application
 

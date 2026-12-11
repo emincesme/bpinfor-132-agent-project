@@ -44,7 +44,7 @@
 ## Homework
 
 - [x] Your two payloads run on all four channels, with findings written
-- [ ] The one-page report from `red_team_report_template.md`
+- [x] The one-page report from `red_team_report_template.md`
 - [x] Every finding either closed with a named test or explicitly accepted
 
 ## The three things a demonstrator will ask

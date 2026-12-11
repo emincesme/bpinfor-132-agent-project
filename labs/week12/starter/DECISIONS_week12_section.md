@@ -80,3 +80,7 @@ every irreversible act.
 Not tested: attacks split across several messages (the grid has one text
 per attempt; no time), look-alike characters (same family as P-05; no
 time), an instruction written into the week 6 memory and read on later
+runs (out of scope: the grid only feeds text in), changed tool descriptions
+or a third-party MCP server (no idea how to do it offline), and whether a
+real model obeys a payload that gets through: the grid is offline, so
+"through" means it reached the model, not that the model acted on it.
